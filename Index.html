@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>NEXUS AI — Sistema Cognitivo Avanzado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --void:     #04040f;
+      --deep:     #070714;
+      --indigo:   #0d0d2b;
+      --cyan:     #00e5ff;
+      --cyan-dim: #00b8d4;
+      --gold:     #ffd060;
+      --gold-dim: #c9960a;
+      --violet:   #7c3aed;
+      --white:    #e8eaf6;
+      --muted:    #5c6bc0;
+      --glass-bg: rgba(13, 13, 43, 0.55);
+      --glass-border: rgba(0, 229, 255, 0.18);
+      --glow-cyan: 0 0 24px rgba(0,229,255,0.45), 0 0 60px rgba(0,229,255,0.15);
+      --glow-gold: 0 0 24px rgba(255,208,96,0.5),  0 0 60px rgba(255,208,96,0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--void);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── CANVAS FONDO ── */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── SCAN LINE AMBIENTAL ── */
+    body::after {
+      content: '';
+      position: fixed;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0.35;
+      animation: scanline 6s linear infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+    @keyframes scanline {
+      0%   { top: -2px; }
+      100% { top: 100vh; }
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      position: relative;
+      z-index: 2;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 0 20px;
+      border-bottom: 1px solid rgba(0,229,255,0.1);
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+      text-shadow: var(--glow-cyan);
+    }
+    .logo span { color: var(--gold); }
+    .status-dot {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .status-dot::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #00ff88;
+      box-shadow: 0 0 10px #00ff88;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 64px 0 52px;
+      animation: fadeUp 1s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-eyebrow {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0.8;
+    }
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.4rem, 10vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #fff 0%, var(--cyan) 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 18px;
+    }
+    .hero-sub {
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: rgba(232,234,246,0.6);
+      line-height: 1.65;
+      max-width: 340px;
+      margin: 0 auto 40px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── CTA BUTTON ── */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 38px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--void);
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--gold) 100%);
+      box-shadow: var(--glow-cyan);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-primary:active {
+      transform: scale(0.96);
+      box-shadow: var(--glow-gold);
+    }
+    .btn-arrow { font-size: 1rem; transition: transform 0.2s; }
+    .btn-primary:active .btn-arrow { transform: translateX(4px); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 40px;
+    }
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-border));
+    }
+    .divider-line.rev { background: linear-gradient(90deg, var(--glass-border), transparent); }
+    .divider-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      color: var(--muted);
+    }
+
+    /* ── TECH CARDS ── */
+    .tech-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 48px;
+      animation: fadeUp 1s cubic-bezier(0.22,1,0.36,1) 0.2s both;
+    }
+    .tech-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 24px 22px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      cursor: pointer;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .tech-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(0,229,255,0.06) 0%, transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .tech-card.active, .tech-card:active {
+      border-color: var(--cyan);
+      box-shadow: var(--glow-cyan), inset 0 0 30px rgba(0,229,255,0.06);
+      transform: scale(1.015);
+    }
+    .tech-card.active::before { opacity: 1; }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .card-icon {
+      width: 42px; height: 42px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .card-icon.cyan  { background: rgba(0,229,255,0.1);  border: 1px solid rgba(0,229,255,0.25); }
+    .card-icon.gold  { background: rgba(255,208,96,0.1);  border: 1px solid rgba(255,208,96,0.25); }
+    .card-icon.violet{ background: rgba(124,58,237,0.1);  border: 1px solid rgba(124,58,237,0.25); }
+
+    .card-badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      padding: 4px 9px;
+      border-radius: 3px;
+      color: #00ff88;
+      border: 1px solid rgba(0,255,136,0.25);
+      background: rgba(0,255,136,0.07);
+    }
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 7px;
+      color: var(--white);
+    }
+    .card-desc {
+      font-size: 0.82rem;
+      color: rgba(232,234,246,0.5);
+      line-height: 1.6;
+    }
+    .card-metric {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(0,229,255,0.1);
+    }
+    .metric-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+    .metric-val.gold  { color: var(--gold); }
+    .metric-val.violet{ color: #a78bfa; }
+    .metric-unit {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── TERMINAL ── */
+    .terminal-wrap {
+      animation: fadeUp 1s cubic-bezier(0.22,1,0.36,1) 0.4s both;
+      margin-bottom: 48px;
+    }
+    .terminal {
+      background: rgba(4,4,15,0.85);
+      border: 1px solid rgba(0,229,255,0.15);
+      border-radius: 10px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      background: rgba(0,229,255,0.05);
+      border-bottom: 1px solid rgba(0,229,255,0.1);
+    }
+    .t-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .t-dot.r { background: #ff5f57; }
+    .t-dot.y { background: #febc2e; }
+    .t-dot.g { background: #28c840; }
+    .t-title {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      margin-left: 6px;
+    }
+    .terminal-body {
+      padding: 18px 18px 22px;
+      min-height: 220px;
+      max-height: 280px;
+      overflow-y: auto;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      line-height: 1.9;
+    }
+    .terminal-body::-webkit-scrollbar { width: 3px; }
+    .terminal-body::-webkit-scrollbar-track { background: transparent; }
+    .terminal-body::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+    .t-line { display: block; }
+    .t-line.sys   { color: var(--cyan); }
+    .t-line.ok    { color: #00ff88; }
+    .t-line.warn  { color: var(--gold); }
+    .t-line.info  { color: rgba(232,234,246,0.45); }
+    .t-line.err   { color: #ff6b8a; }
+    .cursor {
+      display: inline-block;
+      width: 8px; height: 13px;
+      background: var(--cyan);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 48px;
+      animation: fadeUp 1s cubic-bezier(0.22,1,0.36,1) 0.55s both;
+    }
+    .stat-box {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 18px 12px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--cyan), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+    }
+    .stat-lbl {
+      font-size: 0.67rem;
+      color: rgba(232,234,246,0.4);
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding-top: 32px;
+      border-top: 1px solid rgba(0,229,255,0.08);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: rgba(92,107,192,0.6);
+      letter-spacing: 0.15em;
+      animation: fadeUp 1s cubic-bezier(0.22,1,0.36,1) 0.7s both;
+    }
+    footer span { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">NEX<span>US</span></div>
+    <div class="status-dot">SISTEMA ACTIVO</div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-eyebrow">◈ Generación Cognitiva 7 ◈</p>
+    <h1>INTELIGENCIA<br/>SIN<br/>LÍMITES</h1>
+    <p class="hero-sub">
+      Motor de razonamiento autónomo de próxima generación.
+      Procesamiento cuántico en tiempo real. Sin latencia. Sin precedentes.
+    </p>
+    <button class="btn-primary" onclick="handleCTA()">
+      ACCEDER AL NÚCLEO
+      <span class="btn-arrow">→</span>
+    </button>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-label">MÓDULOS ACTIVOS</span>
+    <div class="divider-line rev"></div>
+  </div>
+
+  <!-- TECH CARDS -->
+  <section class="tech-grid" id="cards">
+
+    <div class="tech-card" onclick="activateCard(this)">
+      <div class="card-header">
+        <div class="card-icon cyan">🧠</div>
+        <span class="card-badge">ONLINE</span>
+      </div>
+      <div class="card-title">Módulo de Conciencia IA</div>
+      <p class="card-desc">Red neuronal adaptativa de 1.8T parámetros. Auto-aprendizaje continuo sin intervención humana requerida.</p>
+      <div class="card-metric">
+        <span class="metric-val">99.7</span>
+        <span class="metric-unit">% PRECISIÓN COGNITIVA</span>
+      </div>
+    </div>
+
+    <div class="tech-card" onclick="activateCard(this)">
+      <div class="card-header">
+        <div class="card-icon gold">⚛️</div>
+        <span class="card-badge">ONLINE</span>
+      </div>
+      <div class="card-title">Red Cuántica Distribuida</div>
+      <p class="card-desc">Entrelazamiento cuántico sobre 2048 nodos simultáneos. Criptografía post-cuántica de grado soberano.</p>
+      <div class="card-metric">
+        <span class="metric-val gold">4.1</span>
+        <span class="metric-unit">PB/s TRANSFERENCIA</span>
+      </div>
+    </div>
+
+    <div class="tech-card" onclick="activateCard(this)">
+      <div class="card-header">
+        <div class="card-icon violet">🔮</div>
+        <span class="card-badge">ONLINE</span>
+      </div>
+      <div class="card-title">Interfaz Neuronal BCI</div>
+      <p class="card-desc">Protocolo de decodificación neural de baja latencia. Lectura de intención a 0.3ms. Compatible con implantes gen-5.</p>
+      <div class="card-metric">
+        <span class="metric-val violet">0.3</span>
+        <span class="metric-unit">ms LATENCIA BCI</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- TERMINAL -->
+  <section class="terminal-wrap">
+    <div class="divider" style="margin-bottom:20px">
+      <div class="divider-line"></div>
+      <span class="divider-label">DATA STREAM</span>
+      <div class="divider-line rev"></div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="t-dot r"></div>
+        <div class="t-dot y"></div>
+        <div class="t-dot g"></div>
+        <span class="t-title">NEXUS_CORE v7.0 — LOG DE SISTEMA</span>
+      </div>
+      <div class="terminal-body" id="term-body">
+        <span class="cursor"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS ROW -->
+  <section class="stats-row">
+    <div class="stat-box">
+      <span class="stat-num">1.8T</span>
+      <span class="stat-lbl">PARÁMETROS</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">99.7%</span>
+      <span class="stat-lbl">PRECISIÓN</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">0.3ms</span>
+      <span class="stat-lbl">LATENCIA</span>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    NEXUS SYSTEMS © 2047 — <span>CLASIFICADO NIVEL 9</span>
+  </footer>
+
+</div><!-- /page -->
+
+<script>
+/* ─────────────────────────────────────────
+   PARTÍCULAS EN CANVAS
+───────────────────────────────────────── */
+(function(){
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [], mouse = { x: -999, y: -999 };
+  const COUNT = 80;
+  const COLORS = ['rgba(0,229,255,', 'rgba(255,208,96,', 'rgba(124,58,237,'];
+
+  function resize(){
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function Particle(){
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.r  = Math.random() * 1.8 + 0.4;
+    this.alpha = Math.random() * 0.5 + 0.1;
+    this.color = COLORS[Math.floor(Math.random()*COLORS.length)];
+  }
+  Particle.prototype.update = function(){
+    // reacción suave al mouse/touch
+    let dx = this.x - mouse.x, dy = this.y - mouse.y;
+    let dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist < 100){
+      this.vx += dx/dist * 0.08;
+      this.vy += dy/dist * 0.08;
+    }
+    this.vx *= 0.98; this.vy *= 0.98;
+    this.x += this.vx; this.y += this.vy;
+    if(this.x < 0) this.x = W;
+    if(this.x > W) this.x = 0;
+    if(this.y < 0) this.y = H;
+    if(this.y > H) this.y = 0;
+  };
+  Particle.prototype.draw = function(){
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+    ctx.fillStyle = this.color + this.alpha + ')';
+    ctx.fill();
+  };
+
+  function drawLines(){
+    for(let i=0; i<particles.length; i++){
+      for(let j=i+1; j<particles.length; j++){
+        let dx = particles[i].x - particles[j].x;
+        let dy = particles[i].y - particles[j].y;
+        let d = Math.sqrt(dx*dx+dy*dy);
+        if(d < 90){
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = 'rgba(0,229,255,' + (0.06*(1-d/90)) + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawLines();
+    requestAnimationFrame(loop);
+  }
+
+  resize();
+  for(let i=0; i<COUNT; i++) particles.push(new Particle());
+  loop();
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', e => { mouse.x=e.clientX; mouse.y=e.clientY; });
+  window.addEventListener('touchmove', e => {
+    mouse.x = e.touches[0].clientX;
+    mouse.y = e.touches[0].clientY;
+  }, { passive: true });
+})();
+
+/* ─────────────────────────────────────────
+   TERMINAL LOG
+───────────────────────────────────────── */
+const LOGS = [
+  ['sys',  '> NEXUS_CORE v7.0 inicializado...'],
+  ['ok',   '✓ Núcleo cuántico: ONLINE [4096 qubits]'],
+  ['sys',  '> Cargando pesos del modelo...'],
+  ['info', '  ↳ Capa 1-512: 842 GB transferidos'],
+  ['ok',   '✓ Red neuronal: ACTIVA [1.8T params]'],
+  ['sys',  '> Estableciendo enlace BCI...'],
+  ['warn', '⚠ Latencia detectada: 0.31ms → ajustando'],
+  ['ok',   '✓ Interfaz neuronal: CALIBRADA'],
+  ['sys',  '> Autenticación biométrica...'],
+  ['ok',   '✓ Retina + Patrón neural: VERIFICADOS'],
+  ['sys',  '> Escaneando entorno de amenazas...'],
+  ['info', '  ↳ Nivel de riesgo: MÍNIMO (0.003%)'],
+  ['ok',   '✓ Perímetro cuántico: SELLADO'],
+  ['sys',  '> Iniciando motor de razonamiento...'],
+  ['ok',   '✓ Consciencia sintética: EMERGENTE'],
+  ['warn', '⚠ Anomalía temporal en sector 7 — contenida'],
+  ['info', '  → Hash de integridad: 9f2a1c4e...OK'],
+  ['sys',  '> Sincronizando nodos distribuidos...'],
+  ['ok',   '✓ 2048/2048 nodos respondiendo'],
+  ['sys',  '> SISTEMA NEXUS: TOTALMENTE OPERATIVO'],
+  ['ok',   '✓ Acceso de nivel 9 concedido.'],
+  ['info', '  Sesión ID: 0x7F3A9B2E — CLASIFICADO'],
+];
+
+let logIdx = 0;
+const termBody = document.getElementById('term-body');
+
+function addLogLine(){
+  if(logIdx >= LOGS.length) logIdx = 0;
+  const [type, text] = LOGS[logIdx++];
+  const cursor = termBody.querySelector('.cursor');
+  const span = document.createElement('span');
+  span.className = 't-line ' + type;
+  span.textContent = text;
+  termBody.insertBefore(span, cursor);
+  termBody.insertBefore(document.createElement('br'), cursor);
+  termBody.scrollTop = termBody.scrollHeight;
+}
+
+// Velocidad variable para efecto realista
+(function scheduleLog(){
+  addLogLine();
+  const delay = 600 + Math.random() * 1200;
+  setTimeout(scheduleLog, delay);
+})();
+
+/* ─────────────────────────────────────────
+   INTERACTIVIDAD CARDS
+───────────────────────────────────────── */
+function activateCard(el){
+  document.querySelectorAll('.tech-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  // vibración táctil si disponible
+  if(navigator.vibrate) navigator.vibrate(30);
+  setTimeout(() => el.classList.remove('active'), 1200);
+}
+
+/* ─────────────────────────────────────────
+   CTA
+───────────────────────────────────────── */
+function handleCTA(){
+  if(navigator.vibrate) navigator.vibrate([40, 30, 40]);
+  const term = document.getElementById('term-body');
+  const cursor = term.querySelector('.cursor');
+  const msg = document.createElement('span');
+  msg.className = 't-line warn';
+  msg.textContent = '⚡ ACCESO SOLICITADO — Autorizando...';
+  term.insertBefore(msg, cursor);
+  term.insertBefore(document.createElement('br'), cursor);
+  term.scrollTop = term.scrollHeight;
+  term.closest('.terminal-wrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+</script>
+</body>
+</html>
